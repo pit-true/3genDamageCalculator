@@ -6295,6 +6295,14 @@ function performDamageCalculationEnhanced() {
 }
 
 // ========================
+// HPバーのドット数（実機 gauge.c の GetNumDotto と同じ）
+// floor(現在HP × 48 ÷ 最大HP)。計算で0になっても、HPが1以上残っていれば1ドット表示する
+function calcHPBarDots(currentHP, maxHP, maxDots = 48) {
+    if (currentHP <= 0 || maxHP <= 0) return 0;
+    const dots = Math.floor(currentHP * maxDots / maxHP);
+    return dots === 0 ? 1 : dots;
+}
+
 // HPバー作成関数
 // ========================
 
@@ -6457,8 +6465,8 @@ function createHPBar(minDamage, maxDamage, totalHP, keepDamage = false) {
     const remainHPAfterMinDamage = finalMinHP;
     const remainHPAfterMaxDamage = finalMaxHP;
     
-    const remainMinDots = Math.ceil((remainHPAfterMinDamage / displayMaxHP) * maxDots);
-    const remainMaxDots = Math.ceil((remainHPAfterMaxDamage / displayMaxHP) * maxDots);
+    const remainMinDots = calcHPBarDots(remainHPAfterMinDamage, displayMaxHP, maxDots);
+    const remainMaxDots = calcHPBarDots(remainHPAfterMaxDamage, displayMaxHP, maxDots);
     
     const remainMinPercent = (remainHPAfterMinDamage / displayMaxHP * 100).toFixed(1);
     const remainMaxPercent = (remainHPAfterMaxDamage / displayMaxHP * 100).toFixed(1);
@@ -7998,8 +8006,8 @@ function createHPBar(minDamage, maxDamage, totalHP, keepDamage = false) {
     const remainHPAfterMinDamage = Math.max(0, currentHP - effectiveMinDamage);
     const remainHPAfterMaxDamage = Math.max(0, currentHP - effectiveMaxDamage);
     
-    const remainMinDots = Math.ceil((remainHPAfterMinDamage / displayMaxHP) * maxDots);
-    const remainMaxDots = Math.ceil((remainHPAfterMaxDamage / displayMaxHP) * maxDots);
+    const remainMinDots = calcHPBarDots(remainHPAfterMinDamage, displayMaxHP, maxDots);
+    const remainMaxDots = calcHPBarDots(remainHPAfterMaxDamage, displayMaxHP, maxDots);
     
     const remainMinPercent = (remainHPAfterMinDamage / displayMaxHP * 100).toFixed(1);
     const remainMaxPercent = (remainHPAfterMaxDamage / displayMaxHP * 100).toFixed(1);
